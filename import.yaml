@@ -1,0 +1,43 @@
+#zeropsPreprocessor=on
+
+# Zerops project import for the invoicing app.
+# Usage:
+#   1. Open https://app.zerops.io and click "Import Project"
+#   2. Paste this YAML
+#   3. Zerops creates the db + app services, builds from GitHub, runs migrations.
+#
+# What gets created:
+#   - db   : PostgreSQL 18 (NON_HA, single container)
+#   - app  : php-nginx 8.4 with public HTTPS subdomain, builds from GitHub repo
+#   - APP_KEY auto-generated at project level (Laravel encryption key)
+
+project:
+  name: fakturace
+  tags:
+    - fakturace
+    - laravel
+  # APP_KEY is project-level so it's shared across services that read
+  # the same database (sessions, encrypted columns). 32-char random
+  # string, generated once at import.
+  envVariables:
+    APP_KEY: <@generateRandomString(<32>)>
+
+services:
+  # PostgreSQL — auto-generated credentials are exposed as
+  # ${db_hostname}, ${db_port}, ${db_dbName}, ${db_user}, ${db_password}
+  # and consumed by zerops.yaml run.envVariables of the app service.
+  - hostname: db
+    type: postgresql@18
+    mode: NON_HA
+    priority: 10
+
+  # Application — builds from GitHub on import. zeropsSetup picks the
+  # `prod` block from zerops.yaml in the repo (composer install --no-dev,
+  # npm run build, optimized autoloader, framework caches).
+  - hostname: app
+    type: php-nginx@8.4
+    enableSubdomainAccess: true
+    minContainers: 1
+    maxContainers: 1
+    buildFromGit: https://github.com/krls2020/t1@main
+    zeropsSetup: prod

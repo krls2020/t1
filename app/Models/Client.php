@@ -9,6 +9,10 @@ class Client extends Model
 {
     protected $guarded = [];
 
+    protected $attributes = [
+        'country' => 'Česká republika',
+    ];
+
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);

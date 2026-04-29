@@ -13,7 +13,7 @@ return new class extends Migration {
             $table->string('address')->nullable();
             $table->string('city')->nullable();
             $table->string('zip', 20)->nullable();
-            $table->string('country')->default('Česká republika');
+            $table->string('country')->nullable()->default('Česká republika');
             $table->string('ico', 20)->nullable();
             $table->string('dic', 20)->nullable();
             $table->string('email')->nullable();

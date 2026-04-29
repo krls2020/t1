@@ -20,7 +20,9 @@ class ClientController extends Controller
 
     public function store(Request $request)
     {
-        Client::create($this->validated($request));
+        $data = $this->validated($request);
+        $data['country'] = $data['country'] ?: 'Česká republika';
+        Client::create($data);
         return redirect()->route('clients.index')->with('status', 'Klient přidán.');
     }
 
@@ -31,7 +33,9 @@ class ClientController extends Controller
 
     public function update(Request $request, Client $client)
     {
-        $client->update($this->validated($request));
+        $data = $this->validated($request);
+        $data['country'] = $data['country'] ?: 'Česká republika';
+        $client->update($data);
         return redirect()->route('clients.index')->with('status', 'Klient uložen.');
     }
 
